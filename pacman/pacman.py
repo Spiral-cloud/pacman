@@ -156,6 +156,20 @@ class Pacman(Agent):
                     priority = new_cost + heuristic(next_location)
                     heappush(frontier,(priority,next(sequence), next_location))
         return[]
+    def greedy_search(self):
+        start = (self.pose.x, self.pose.y)
+        pellets = self.world.get_pellets
+        for pellet in pellets():
+            pellet_location = {(pellet.x, pellet.y) for pellet in self.world.get_pellets()}
+        if not pellet_location:
+            return[]
+        def heuristic(location):
+            x, y = location
+            return min(abs(x-pellet_x) + abs (y - pellet_y)
+            for pellet_x , pellet_y in pellet_location
+                    )
+        sequence = count()
+        
 
             
     

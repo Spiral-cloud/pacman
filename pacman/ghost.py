@@ -7,6 +7,7 @@ Contains the Ghost class
 import random
 from pose import Direction, Pose
 from agent import Agent
+from collections import deque
 
 
 class Ghost(Agent):
@@ -26,12 +27,17 @@ class Ghost(Agent):
             self.direction = self.pacman_direction()
             
             # If the Ghost has not spotted pacman, it picks a random direction
-            if not self.direction:                  
+            if -1 == self.direction:                  
                 self.direction = self.select_random_heading()                           
         else: 
             # Ghost returning to start location after having eaten a pacman.
             #  currently, the Ghost walks through walls to return to the start.
-            self.direction = self.location_heading(self.start_pose)        
+            if not self.plan:
+                self.plan = self.ghost_uniform_cost_search()
+            if self.plan:
+                self.direction = self.plan.pop(0)
+            else:
+                self.direction = self.select_random_heading()      
                         
             
     def pacman_direction(self):
@@ -64,7 +70,7 @@ class Ghost(Agent):
                 if spotted: # spotted pacman, so head towards pacman
                     return self.location_heading(pacman.get_pose())
         # no pacmen can be seen
-        return None
+        return -1
 
 
     def location_heading(self, location):
@@ -80,7 +86,33 @@ class Ghost(Agent):
             next_direction = Direction.UP
         
         return next_direction    
-
+   #The code for the pacman uniform cost search with some variables changed to work for the ghosts
+    def ghost_uniform_cost_search(self):
+        start = (self.pose.x, self.pose.y)
+        goal = (self.start_pose.x, self.start_pose.y)
+        frontier = deque([start])
+        visited = {start}
+        previous = {start: None}
+        while frontier:
+            current = frontier.popleft()
+            if current == goal:
+                plan = []
+                while current != start:
+                    parent, direction = previous[current]
+                    plan.append(direction)
+                    current = parent
+                plan.reverse()
+                return plan
+            x, y = current
+            current_pose = Pose(x,y)
+            for direction in self.world.get_actions(current_pose):
+                next = self.world.get_successor_state(current_pose, direction)
+                next_location = (next.x, next.y)
+                if next_location not in visited:
+                    visited.add(next_location)
+                    previous[next_location] = (current, direction)
+                    frontier.append(next_location)
+        return[]
     
     def eat(self):
         """ if the ghost is visible and there are pacmen at the same location, 
