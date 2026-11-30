@@ -8,6 +8,7 @@ from agent import Agent
 from pose import Pose
 from collections import deque
 from heapq import heappush,heappop
+import heapq
 from itertools import count
 
 class Pacman(Agent):
@@ -41,6 +42,13 @@ class Pacman(Agent):
         elif self.mode == Mode.A:
             if not self.plan:
                 self.plan = self.A_star_search()
+            if self.plan:
+                self.direction = self.plan.pop(0)
+            else:
+                self.direction = self.select_random_heading()
+        elif self.mode == Mode.GREEDY:
+            if not self.plan:
+                self.plan = self.greedy_search()
             if self.plan:
                 self.direction = self.plan.pop(0)
             else:
@@ -169,7 +177,29 @@ class Pacman(Agent):
             for pellet_x , pellet_y in pellet_location
                     )
         sequence = count()
-        
+        frontier = [(heuristic(start), next(sequence), start)]
+        visited = {start}
+        previous = {start: None}
+        while frontier:
+            _, _, current = heapq.heappop(frontier)
+            if current in pellet_location:
+                return self.direction_plan(start, current, previous)
+            x, y = current
+            current_pose = Pose(x,y)
+            for direction in self.world.get_actions(current_pose):
+                successor = self.world.get_successor_state(
+                    current_pose,
+                    direction
+                )
+                next_location = (successor.x, successor.y)
+                if next_location not in visited:
+                    visited.add(next_location)
+                    previous[next_location] = (current,direction)
+                    priority = heuristic(next_location)
+                    heapq.heappush(frontier,(priority,next(sequence), next_location))
+
+        return[]
+
 
             
     

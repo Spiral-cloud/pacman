@@ -9,6 +9,7 @@ class Mode(Enum):
     Agent = 1
     DEPTH = 2
     A = 3
+    GREEDY = 4
      # Add more options here
 
 LOOP_DELAY = 500 # reduce this to speed-up the game. (Is in milliseconds)
@@ -16,7 +17,7 @@ LOOP_DELAY = 500 # reduce this to speed-up the game. (Is in milliseconds)
 # The code we have provided, creates two pacmen. Both of them select RANDOM headings.
 # The length of the PACMEN_MODES array determines how many pacmen are created (and the content controls what mode the pacmen are in).
 # You will want to change this when evaluating your approaches.
-PACMEN_MODES = [Mode.A, Mode.DEPTH] 
+PACMEN_MODES = [Mode.A, Mode.GREEDY] 
 
 MAX_LIVES = 3
 
