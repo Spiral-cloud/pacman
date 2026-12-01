@@ -131,6 +131,7 @@ class Pacman(Agent):
                         previous[next_location] = (current, direction)
                         stack.append(next_location)
          return []
+    #An A_star search algorithm which uses manhattan distance to estimate the nearest pellet through calculating the cost of travelling to each pellet
     def A_star_search(self):
         start = (self.pose.x, self.pose.y)
         pellets = self.world.get_pellets
