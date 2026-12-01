@@ -138,7 +138,7 @@ class Pacman(Agent):
             pellet_location = {(pellet.x, pellet.y) for pellet in self.world.get_pellets()}
         if not pellet_location:
             return[]
-        #Helper function to calculate manhattan distance
+        #Helper function to calculate manhattan distance, calculates hortest path from their location to the pellets location.
         def heuristic(location):
             x, y = location
             return min(abs(x-pellet_x) + abs (y - pellet_y)
