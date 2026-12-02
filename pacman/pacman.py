@@ -160,6 +160,7 @@ class Pacman(Agent):
                     priority = new_cost + self.heuristic(next_location, pellet_location)
                     heappush(frontier,(priority,next(sequence), next_location))
         return[]
+    #Greedy search algorithm, which uses manhattan distance to find the nearest pellet
     def greedy_search(self):
         start = (self.pose.x, self.pose.y)
         pellets = self.world.get_pellets
