@@ -10,6 +10,7 @@ class Mode(Enum):
     DEPTH = 2
     A = 3
     GREEDY = 4
+    BREADTH = 5
      # Add more options here
 
 LOOP_DELAY = 500 # reduce this to speed-up the game. (Is in milliseconds)
