@@ -8,6 +8,9 @@ import random
 from pose import Direction, Pose
 from agent import Agent
 from collections import deque
+from heapq import heappush,heappop
+import heapq
+from itertools import count
 
 
 class Ghost(Agent):
@@ -33,7 +36,7 @@ class Ghost(Agent):
             # Ghost returning to start location after having eaten a pacman.
             #  currently, the Ghost walks through walls to return to the start.
             if not self.plan:
-                self.plan = self.ghost_uniform_cost_search()
+                self.plan = self.ghost_A_star_search()
             if self.plan:
                 self.direction = self.plan.pop(0)
             else:
@@ -97,12 +100,7 @@ class Ghost(Agent):
             current = frontier.popleft()
             if current == goal:
                 plan = []
-                while current != start:
-                    parent, direction = previous[current]
-                    plan.append(direction)
-                    current = parent
-                plan.reverse()
-                return plan
+                return self.ghost_direction_plan(start, current, previous)
             x, y = current
             current_pose = Pose(x,y)
             for direction in self.world.get_actions(current_pose):
@@ -113,7 +111,122 @@ class Ghost(Agent):
                     previous[next_location] = (current, direction)
                     frontier.append(next_location)
         return[]
+    #The depth first search method from pacman.py reworked for the ghosts
+    def ghost_depth_first_search(self):
+        start = (self.pose.x, self.pose.y)
+        goal = (self.start_pose.x, self.start_pose.y)
+        if start == goal:
+            return []
+        stack = [start]
+        visited = {start}
+        previous = {start: None}
+        while stack:
+            current = stack.pop()
+            if current == goal:
+                return self.ghost_direction_plan(start, current, previous)
+            x, y = current
+            current_pose = Pose(x,y)
+            for direction in self.world.get_actions(current_pose):
+                successor = self.world.get_successor_state(
+                    current_pose, 
+                    direction
+                    )
+                next_location = (successor.x, successor.y)
+                if next_location not in visited:
+                    visited.add(next_location)
+                    previous[next_location] = (current, direction)
+                    stack.append(next_location)
+        return []
+    #The direction plan function for the ghosts, reworked from direction_plan in pacman.py
+    def ghost_direction_plan(self, start, goal, previous):
+            plan = []
+            current = goal
+            while current != start:
+                parent, direction = previous[current]
+                plan.append(direction)
+                current = parent
+            plan.reverse()
+            return plan
+    def ghost_A_star_search(self):
+            start = (self.pose.x, self.pose.y)
+            goal = (self.start_pose.x, self.start_pose.y)
+            if start == goal:
+                return []
+            sequence = count()
+            frontier = [(self.ghost_heuristic(start, goal), next(sequence), start)]
+            cost = {start:0}
+            previous = {start:None}
+            while frontier:
+                _, _, current = heappop(frontier)
+                if current == goal:
+                    return self.ghost_direction_plan(start, current, previous)
+                x, y = current
+                current_pose = Pose(x,y)
+                for direction in self.world.get_actions(current_pose):
+                    successor = self.world.get_successor_state(current_pose, direction)
+                    next_location = (successor.x, successor.y)
+                    new_cost = cost[current] + 1
+                    if(next_location not in cost or new_cost < cost[next_location]):
+                        cost[next_location] = new_cost
+                        previous[next_location]= (current, direction)
+                        priority = new_cost + self.ghost_heuristic(next_location, goal)
+                        heappush(frontier,(priority,next(sequence), next_location))
+            return[]
+    def ghost_greedy_search(self):
+            start = (self.pose.x, self.pose.y)
+            goal = (self.start_pose.x, self.start_pose.y)
+            if start == goal:
+                return[]
+            sequence = count()
+            frontier = [(self.ghost_heuristic(start, goal), next(sequence), start)]
+            visited = {start}
+            previous = {start: None}
+            while frontier:
+                _, _, current = heapq.heappop(frontier)
+                if current == goal:
+                    return self.ghost_direction_plan(start, current, previous)
+                x, y = current
+                current_pose = Pose(x,y)
+                for direction in self.world.get_actions(current_pose):
+                    successor = self.world.get_successor_state(
+                        current_pose,
+                        direction
+                    )
+                    next_location = (successor.x, successor.y)
+                    if next_location not in visited:
+                        visited.add(next_location)
+                        previous[next_location] = (current,direction)
+                        priority = self.ghost_heuristic(next_location, goal)
+                        heapq.heappush(frontier,(priority,next(sequence), next_location))
     
+            return[]
+    #Breadth first search for the ghosts, again functionally identical to the uniform cost search as all nodes have the same cost.
+    def ghost_breadth_first_search(self):
+        start = (self.pose.x, self.pose.y)
+        goal = (self.start_pose.x, self.start_pose.y)
+        frontier = deque([start, 0])
+        visited = {start}
+        previous = {start: None}
+        while frontier:
+            current, depth = frontier.popleft()
+            if current == goal:
+                return self.ghost_direction_plan(start, current, previous)
+            x,y = current
+            current_pose = Pose(x,y)
+            for direction in self.world.get_actions(current_pose):
+                successor = self.world.get_successor_state(current_pose, direction)
+                next_location = (successor.x, successor.y)
+                if next_location not in visited:
+                    visited.add(next_location)
+                    previous[next_location] = (current, direction)
+                    frontier.append((next_location, depth + 1))
+        return []
+    #The heuristic function from pacman.py reworked for the ghosts to calculate manhattan distance. Helper function used for A* and greedy search.
+    def ghost_heuristic(self,location, goal):
+                    x, y = location
+                    goal_x, goal_y = goal
+                    return abs(x - goal_x) + abs(y - goal_y)
+
     def eat(self):
         """ if the ghost is visible and there are pacmen at the same location, 
             the ghost feeds on the pacmen.

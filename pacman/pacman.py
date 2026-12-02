@@ -139,14 +139,9 @@ class Pacman(Agent):
             pellet_location = {(pellet.x, pellet.y) for pellet in self.world.get_pellets()}
         if not pellet_location:
             return[]
-        #Helper function to calculate manhattan distance, calculates hortest path from their location to the pellets location.
-        def heuristic(location):
-            x, y = location
-            return min(abs(x-pellet_x) + abs (y - pellet_y)
-            for pellet_x , pellet_y in pellet_location
-            )
+   
         sequence = count()
-        frontier = [(heuristic(start), next(sequence), start)]
+        frontier = [(self.heuristic(start, pellet_location), next(sequence), start)]
         cost = {start:0}
         previous = {start:None}
         while frontier:
@@ -162,7 +157,7 @@ class Pacman(Agent):
                 if(next_location not in cost or new_cost < cost[next_location]):
                     cost[next_location] = new_cost
                     previous[next_location]= (current, direction)
-                    priority = new_cost + heuristic(next_location)
+                    priority = new_cost + self.heuristic(next_location, pellet_location)
                     heappush(frontier,(priority,next(sequence), next_location))
         return[]
     def greedy_search(self):
@@ -172,13 +167,8 @@ class Pacman(Agent):
             pellet_location = {(pellet.x, pellet.y) for pellet in self.world.get_pellets()}
         if not pellet_location:
             return[]
-        def heuristic(location):
-            x, y = location
-            return min(abs(x-pellet_x) + abs (y - pellet_y)
-            for pellet_x , pellet_y in pellet_location
-                    )
         sequence = count()
-        frontier = [(heuristic(start), next(sequence), start)]
+        frontier = [(self.heuristic(start, pellet_location), next(sequence), start)]
         visited = {start}
         previous = {start: None}
         while frontier:
@@ -196,15 +186,38 @@ class Pacman(Agent):
                 if next_location not in visited:
                     visited.add(next_location)
                     previous[next_location] = (current,direction)
-                    priority = heuristic(next_location)
+                    priority = self.heuristic(next_location, pellet_location)
                     heapq.heappush(frontier,(priority,next(sequence), next_location))
 
         return[]
+    #Helper function to calculate manhattan distance, calculates shortest path from their location to the pellets location.
+    def heuristic(self,location, pellet_location):
+                x, y = location
+                return min(abs(x-pellet_x) + abs (y - pellet_y)
+                for pellet_x , pellet_y in pellet_location
+                )
+    #Breadth first search which is functionally identical to uniform cost search. This is because every node costs the same to travel to. 
+    def breadth_first_search(self):
+        start = (self.pose.x, self.pose.y)
+        pellet_location = {(pellet.x, pellet.y) for pellet in self.world.get_pellets()}
+        frontier = deque([start, 0])
+        visited = {start}
+        previous = {start: None}
+        while frontier:
+            current, depth = frontier.popleft()
+            if current in pellet_location:
+                return self.direction_plan(start, current, previous)
+            x,y = current
+            current_pose = Pose(x,y)
+            for direction in self.world.get_actions(current_pose):
+                successor = self.world.get_successor_state(current_pose, direction)
+                next_location = (successor.x, successor.y)
+                if next_location not in visited:
+                    visited.add(next_location)
+                    previous[next_location] = (current,direction)
+                    frontier.append((next_location, depth + 1))
+        return []
 
-
-            
-    
-    
     def eat(self):
         """ Pacman eats a pellet :) """
         if self.is_alive() and self.world.remove_pellet_at_location(self.pose):
