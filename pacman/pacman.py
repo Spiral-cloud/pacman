@@ -53,6 +53,13 @@ class Pacman(Agent):
                 self.direction = self.plan.pop(0)
             else:
                 self.direction = self.select_random_heading()
+        elif self.mode == Mode.BREADTH:
+            if not self.plan:
+                self.plan = self.breadth_first_search()
+            if self.plan:
+                self.direction = self.plan.pop(0)
+            else:
+                self.direction = self.select_random_heading()
             
         #elif self.mode == ...
         
