@@ -147,6 +147,7 @@ class Ghost(Agent):
                 current = parent
             plan.reverse()
             return plan
+    #The A-star search method from pacman.py with some variables changed to work for the ghosts.
     def ghost_A_star_search(self):
             start = (self.pose.x, self.pose.y)
             goal = (self.start_pose.x, self.start_pose.y)
