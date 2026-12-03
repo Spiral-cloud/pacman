@@ -26,7 +26,7 @@ NUMBER_OF_PELLETS = 50
 
 NUMBER_OF_GHOSTS = 7
 
-LEVEL = 1 
+LEVEL = 2
 
 # see map.py for the different levels. We have provided you with 2 levels (you can create more).
 if LEVEL == 0:
@@ -35,6 +35,9 @@ if LEVEL == 0:
 elif LEVEL == 1:
     NUMBER_OF_COLUMNS = 30
     NUMBER_OF_ROWS = 20
+elif LEVEL == 2:
+    NUMBER_OF_COLUMNS = 40
+    NUMBER_OF_ROWS = 30
 else:
     NUMBER_OF_COLUMNS = 30
     NUMBER_OF_ROWS = 20
