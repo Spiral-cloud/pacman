@@ -102,6 +102,10 @@ class Pacman(Agent):
                     previous[next_location] = (current, direction)
                     frontier.append(next_location)
         return[]
+    """
+    GeeksforGeeks (2024). Uniform cost search (UCS) in AI. [online] GeeksforGeeks. Available at: https://www.geeksforgeeks.org/artificial-intelligence/uniform-cost-search-ucs-in-ai/ [Accessed 4 Dec. 2026].
+    The helper function direction_plan was created with assistance from this source
+    """
     #Helper function for depth_first_search and uniform_cost_search
     def direction_plan(self, start, goal, previous):
         plan = []
@@ -168,6 +172,10 @@ class Pacman(Agent):
                     heappush(frontier,(priority,next(sequence), next_location))
         return[]
     #Greedy search algorithm, which uses manhattan distance to find the nearest pellet
+    """
+    GeeksforGeeks (2022). Greedy best first search algorithm. [online] GeeksforGeeks. Available at: https://www.geeksforgeeks.org/dsa/greedy-best-first-search-algorithm/
+    This function (greedy_search) was created with assistance from this source
+    """
     def greedy_search(self):
         start = (self.pose.x, self.pose.y)
         pellets = self.world.get_pellets
@@ -199,6 +207,10 @@ class Pacman(Agent):
 
         return[]
     #Helper function to calculate manhattan distance, calculates shortest path from their location to the pellets location.
+    """
+    GeeksforGeeks (2016). A* search algorithm. [online] GeeksforGeeks. Available at: https://www.geeksforgeeks.org/dsa/a-search-algorithm/ .
+    This source was used to assist in the development of the heuristic helper function
+    """
     def heuristic(self,location, pellet_location):
                 x, y = location
                 return min(abs(x-pellet_x) + abs (y - pellet_y)

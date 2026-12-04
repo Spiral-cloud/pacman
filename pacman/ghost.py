@@ -138,6 +138,10 @@ class Ghost(Agent):
                     stack.append(next_location)
         return []
     #The direction plan function for the ghosts, reworked from direction_plan in pacman.py
+    """
+            GeeksforGeeks (2024). Uniform cost search (UCS) in AI. [online] GeeksforGeeks. Available at: https://www.geeksforgeeks.org/artificial-intelligence/uniform-cost-search-ucs-in-ai/ [Accessed 4 Dec. 2026].
+            The helper function ghost_direction_plan was created with assistance from this source
+    """
     def ghost_direction_plan(self, start, goal, previous):
             plan = []
             current = goal
@@ -223,6 +227,10 @@ class Ghost(Agent):
                     frontier.append((next_location, depth + 1))
         return []
     #The heuristic function from pacman.py reworked for the ghosts to calculate manhattan distance. Helper function used for A* and greedy search.
+    """
+        GeeksforGeeks (2016). A* search algorithm. [online] GeeksforGeeks. Available at: https://www.geeksforgeeks.org/dsa/a-search-algorithm/ .
+        This source was used to assist in the development of the heuristic helper function
+        """
     def ghost_heuristic(self,location, goal):
                     x, y = location
                     goal_x, goal_y = goal
