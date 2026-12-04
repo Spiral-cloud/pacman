@@ -217,6 +217,10 @@ class Pacman(Agent):
                 for pellet_x , pellet_y in pellet_location
                 )
     #Breadth first search which is functionally identical to uniform cost search. This is because every node costs the same to travel to. 
+    """
+    Codecademy (2025). Breadth-first search (BFS) algorithm explained. [online] Codecademy. Available at: https://www.codecademy.com/article/breadth-first-search-bfs-algorithm.
+    This source was used to help create this function
+    """
     def breadth_first_search(self):
         start = (self.pose.x, self.pose.y)
         pellet_location = {(pellet.x, pellet.y) for pellet in self.world.get_pellets()}
