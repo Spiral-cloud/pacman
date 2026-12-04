@@ -18,13 +18,13 @@ LOOP_DELAY = 500 # reduce this to speed-up the game. (Is in milliseconds)
 # The code we have provided, creates two pacmen. Both of them select RANDOM headings.
 # The length of the PACMEN_MODES array determines how many pacmen are created (and the content controls what mode the pacmen are in).
 # You will want to change this when evaluating your approaches.
-PACMEN_MODES = [Mode.A, Mode.GREEDY] 
+PACMEN_MODES = [Mode.A, Mode.A] 
 
 MAX_LIVES = 3
 
-NUMBER_OF_PELLETS = 50
+NUMBER_OF_PELLETS = 40
 
-NUMBER_OF_GHOSTS = 7
+NUMBER_OF_GHOSTS = 6
 
 LEVEL = 2
 

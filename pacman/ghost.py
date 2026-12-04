@@ -36,7 +36,7 @@ class Ghost(Agent):
             # Ghost returning to start location after having eaten a pacman.
             #  currently, the Ghost walks through walls to return to the start.
             if not self.plan:
-                self.plan = self.ghost_A_star_search()
+                self.plan = self.ghost_uniform_cost_search()
             if self.plan:
                 self.direction = self.plan.pop(0)
             else:
