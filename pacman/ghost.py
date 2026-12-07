@@ -3,7 +3,9 @@
 Contains the Ghost class
 
 """
-
+"""
+Generative AI auto complete used throughout this whole script to help increase the speed of writing code.
+"""
 import random
 from pose import Direction, Pose
 from agent import Agent
