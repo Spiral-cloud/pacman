@@ -42,6 +42,10 @@ pacman_maps = [
         "#                            #",
         "#########            #########"
     ],
+   """
+Generative AI auto complete used throughout this whole script to help generate this map.
+Output was edited after to make sure the map was fully traversable by the player
+"""
     # 40 columns, 30 rows:
     [   "#####   ################################",
         "#####   ################################",
