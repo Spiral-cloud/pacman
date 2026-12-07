@@ -2,6 +2,9 @@
 
 Contains the Pacman class
 """
+"""
+Generative AI auto complete used throughout this whole script to help increase the speed of writing code.
+"""
 
 from config import Mode, MAX_LIVES
 from agent import Agent
